@@ -1,63 +1,77 @@
-import Image from "next/image";
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import Sidebar, { SectionId } from '@/components/Sidebar';
+import OverviewSection from '@/components/OverviewSection';
+import LegalSection from '@/components/LegalSection';
+import RevierSection from '@/components/RevierSection';
+import AbschussSection from '@/components/AbschussSection';
+import AnsitzSection from '@/components/AnsitzSection';
+import WildbretSection from '@/components/WildbretSection';
+import EquipmentSection from '@/components/EquipmentSection';
+import HundSection from '@/components/HundSection';
+import FinanzenSection from '@/components/FinanzenSection';
+import KontakteSection from '@/components/KontakteSection';
+import KalenderSection from '@/components/KalenderSection';
+import { DashboardData } from '@/lib/types';
+import { loadData, saveData } from '@/lib/store';
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [activeSection, setActiveSection] = useState<SectionId>('overview');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    setData(loadData());
+  }, []);
+
+  const handleChange = useCallback((newData: DashboardData) => {
+    setData(newData);
+    saveData(newData);
+  }, []);
+
+  if (!data) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="text-4xl mb-3 animate-pulse">🦌</div>
+          <p className="text-sm" style={{ color: 'var(--muted)' }}>Lade Jäger Dashboard...</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+    );
+  }
+
+  const renderSection = () => {
+    switch (activeSection) {
+      case 'overview': return <OverviewSection data={data} onNavigate={setActiveSection} />;
+      case 'legal': return <LegalSection data={data} onChange={handleChange} />;
+      case 'revier': return <RevierSection data={data} onChange={handleChange} />;
+      case 'abschuss': return <AbschussSection data={data} onChange={handleChange} />;
+      case 'ansitz': return <AnsitzSection data={data} onChange={handleChange} />;
+      case 'wildbret': return <WildbretSection data={data} onChange={handleChange} />;
+      case 'equipment': return <EquipmentSection data={data} onChange={handleChange} />;
+      case 'hund': return <HundSection data={data} onChange={handleChange} />;
+      case 'finanzen': return <FinanzenSection data={data} onChange={handleChange} />;
+      case 'kontakte': return <KontakteSection data={data} onChange={handleChange} />;
+      case 'kalender': return <KalenderSection data={data} onChange={handleChange} />;
+      default: return <OverviewSection data={data} onNavigate={setActiveSection} />;
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar
+        activeSection={activeSection}
+        onNavigate={setActiveSection}
+        collapsed={sidebarCollapsed}
+        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+      />
+      <main
+        className="flex-1 transition-all duration-200"
+        style={{ marginLeft: sidebarCollapsed ? '64px' : '224px' }}
+      >
+        <div className="max-w-5xl mx-auto px-6 py-6">
+          {renderSection()}
         </div>
       </main>
     </div>
