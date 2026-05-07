@@ -131,7 +131,7 @@ function AddFinanzModal({ open, onClose, onAdd }: { open: boolean; onClose: () =
           <input type="text" className="w-full mt-1" value={form.beschreibung} onChange={(e) => setForm({ ...form, beschreibung: e.target.value })} placeholder="z.B. Jahrespacht Q1" /></label>
         <label className="block"><span className="text-xs" style={{ color: 'var(--muted)' }}>Betrag (€)</span>
           <input type="number" step="0.01" className="w-full mt-1" value={form.betrag} onChange={(e) => setForm({ ...form, betrag: parseFloat(e.target.value) || 0 })} /></label>
-        <Button onClick={() => { if (form.beschreibung && form.betrag > 0) onAdd({ id: generateId(), typ, ...form }); }}>Speichern</Button>
+        <Button onClick={() => { if (form.beschreibung && form.betrag > 0) onAdd({ id: generateId(), typ, ...form, kategorie: form.kategorie as FinanzEintrag['kategorie'] }); }}>Speichern</Button>
       </div>
     </Modal>
   );

@@ -4,10 +4,11 @@ import React from 'react';
 import { DashboardData } from '@/lib/types';
 import { formatDate, daysUntil } from '@/lib/store';
 import { Card, Badge, ProgressBar, StatCard } from './UI';
+import type { SectionId } from './Sidebar';
 
 interface Props {
   data: DashboardData;
-  onNavigate: (section: string) => void;
+  onNavigate: (section: SectionId) => void;
 }
 
 export default function OverviewSection({ data, onNavigate }: Props) {
@@ -30,7 +31,7 @@ export default function OverviewSection({ data, onNavigate }: Props) {
     .filter((f) => f.typ === 'Einnahme')
     .reduce((s, f) => s + f.betrag, 0);
 
-  const alerts: { text: string; variant: 'danger' | 'warning' | 'success'; section: string }[] = [];
+  const alerts: { text: string; variant: 'danger' | 'warning' | 'success'; section: SectionId }[] = [];
 
   if (jagdscheinDays <= 30 && jagdscheinDays > 0) {
     alerts.push({ text: `Jagdschein läuft in ${jagdscheinDays} Tagen ab`, variant: 'warning', section: 'legal' });

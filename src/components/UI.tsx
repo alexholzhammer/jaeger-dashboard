@@ -2,11 +2,11 @@
 
 import React from 'react';
 
-export function Card({ children, className = '', hover = false }: { children: React.ReactNode; className?: string; hover?: boolean }) {
+export function Card({ children, className = '', hover = false, style }: { children: React.ReactNode; className?: string; hover?: boolean; style?: React.CSSProperties }) {
   return (
     <div
       className={`rounded-lg border p-4 ${hover ? 'card-hover cursor-pointer' : ''} ${className}`}
-      style={{ background: 'var(--card)', borderColor: 'var(--card-border)' }}
+      style={{ background: 'var(--card)', borderColor: 'var(--card-border)', ...style }}
     >
       {children}
     </div>
